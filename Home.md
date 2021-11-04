@@ -193,7 +193,7 @@ state1 {
 }
 ```
 
-See [guarded transition sample](./../samples/src/main/kotlin/ru/nsk/samples/GuardedTransitionSample.kt)
+See [guarded transition sample](https://github.com/nsk90/kstatemachine/tree/master/samples/src/main/kotlin/ru/nsk/samples/GuardedTransitionSample.kt)
 
 ![Guarded transition diagram](./diagrams/guarded-transition.png)
 
@@ -523,9 +523,9 @@ machine.startFrom(state2)
 With sealed classes for states and events your state machine structure may look simpler. Try to compare this two samples
 they both are doing the same thing but using of sealed classes makes code self explaining:
 
-[Minimal sealed classes sample](./../samples/src/main/kotlin/ru/nsk/samples/MinimalSealedClassesSample.kt)
+[Minimal sealed classes sample](https://github.com/nsk90/kstatemachine/tree/master/samples/src/main/kotlin/ru/nsk/samples/MinimalSealedClassesSample.kt)
 vs
-[Minimal syntax sample](./../samples/src/main/kotlin/ru/nsk/samples/MinimalSyntaxSample.kt)
+[Minimal syntax sample](https://github.com/nsk90/kstatemachine/tree/master/samples/src/main/kotlin/ru/nsk/samples/MinimalSyntaxSample.kt)
 
 Also sealed classes eliminate need of using `lateinit` states variables and reordering of states in state machine setup
 block to have a valid state references for transitions.
