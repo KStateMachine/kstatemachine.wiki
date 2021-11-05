@@ -281,13 +281,13 @@ createStateMachine {
 
 Some of state machines are infinite, but other ones may finish. State machine that was finished stops processing
 incoming events. To make state machine finishing, add `FinalState` to it with `finalState()` function or add any
-subclass of `FinalState` with `addState()` function. State machine finishes when enters top-level `FinalState` and
-notifies its listeners with `onFinished()`
-callback.
+subclass of `FinalState` with `addFinalState()` function. In `ChildMode.EXCLUSIVE` state machine finishes when enters
+top-level `FinalState`. In `ChildMode.PARALLEL` state machine finishes when all its children has finished. On finish,
+state machine notifies its listeners with `onFinished()` callback.
 
 ```kotlin
 createStateMachine {
-    final = finalState("final")
+    val final = finalState("final")
     setInitialState(final)
 
     onFinished { println("State machine is finished") }
@@ -349,8 +349,8 @@ the state hierarchy as the source state.
 
 ## Composed (nested) state machines
 
-`StateMachine` is a subclass of `State` this allows to use it as a child of another state machine like simple state. The
-parent state machine treats the child machine as an atomic state. It is not possible to reference states of a child
+`StateMachine` is a subclass of `IState`, this allows to use it as a child of another state machine like a simple state.
+The parent state machine treats the child machine as an atomic state. It is not possible to reference states of a child
 machine from parent transitions and vise versa. Child machine is automatically started when parent enters it. Events
 from parent machine are not passed to it child machines. Child machine receives events only from it own `processEvent()`
 calls.
@@ -382,11 +382,11 @@ createStateMachine(childMode = ChildMode.PARALLEL) {
 
 ## Typesafe transitions
 
-It is a common case when a state expects to receive some data from event. Library provides typesafe API for such case.
-It is implemented with `DataEvent` and `DataState`. Both interfaces are parameterized with data type. To create typesafe
-transition use `dataTransition()` and `dataTransitionOn()` functions. This API helps to ensure that event data parameter
-type matches data parameter type that is expected by a target state of a transition. Compiler will protect you from
-defining a transition with incompatible data type parameters of event and target state.
+It is a common case when a state expects to receive some data from an event. Library provides typesafe API for such
+case. It is implemented with `DataEvent` and `DataState`. Both interfaces are parameterized with data type. To create
+typesafe transition use `dataTransition()` and `dataTransitionOn()` functions. This API helps to ensure that event data
+parameter type matches data parameter type that is expected by a target state of a transition. Compiler will protect you
+from defining a transition with incompatible data type parameters of event and target state.
 
 ```kotlin
 class StringEvent(override val data: String) : DataEvent<String>
@@ -413,7 +413,7 @@ _Note: Type of arguments is `Any?`, so it is not type safe ot use them._
 
 ### Event argument
 
-Usually if event may hold some data we define Event subclass, it is type safe. Sometimes if data is optional it may be
+Usually if event may hold some data we define `Event` subclass, it is type safe. Sometimes if data is optional it may be
 simpler to use event argument. You can specify arbitrary argument with an event in `processEvent()` function. Then you
 can get this argument in a state and transition listeners.
 
@@ -462,8 +462,8 @@ createStateMachine {
 ```
 
 It is not allowed to call `processEvent()` while state machine is already processing event. For example from
-notification listener. By default, state machine will throw exception in this case, but you can set
-custom `PendingEventHandler`:
+notification listener. By default, state machine will throw exception in this case. You can post such events to some
+queue to process them later or set custom `PendingEventHandler`:
 
 ```kotlin
 createStateMachine {
@@ -486,8 +486,9 @@ call `processEvent()` function.
 
 ## Export
 
-_Note: Currently transitions defined by `transitionConditionally()` and `transitionOn()` functions are not exported.
-User defined lambdas that are passed to calculate next state could not be correctly called during export process._
+_Note: Currently transitions that use lambdas like `transitionConditionally()` and `transitionOn()` are not exported.
+User defined lambdas that are passed to calculate next state could not be correctly called during export process as they
+may touch application data that is not valid when export is running._
 
 ### PlantUML
 
@@ -527,8 +528,10 @@ they both are doing the same thing but using of sealed classes makes code self e
 vs
 [Minimal syntax sample](https://github.com/nsk90/kstatemachine/tree/master/samples/src/main/kotlin/ru/nsk/samples/MinimalSyntaxSample.kt)
 
-Also sealed classes eliminate need of using `lateinit` states variables and reordering of states in state machine setup
+Also sealed classes eliminate need of using `lateinit` states variables or reordering of states in state machine setup
 block to have a valid state references for transitions.
+
+_Note: library samples often use `object` states for simplicity, see [Do not](#do-not) section about this point._
 
 ## Do not
 
@@ -536,11 +539,11 @@ block to have a valid state references for transitions.
    state machine. If you are using multiple instances of machines then separate state instances must be created for each
    machine.
 
-2) State machine is a powerful tool to control states, so let it do its job. Do not try to rule it from outside (
-   selecting a target state) by sending different event types depending on business logic state. Let the state machine
-   to make decisions for you.
+2) State machine is a powerful tool to control states, so let it do its job. Do not try to rule it from outside
+   (selecting a target state) by sending different event types depending on business logic state. Let the state machine
+   to make decisions it self.
 
-Wrong - managing state machine target state from outside:
+Wrong - managing target state from outside:
 
 ```kotin
 if (somethingHappend)
@@ -554,3 +557,6 @@ Correct - let the state machine to make decisions on an event:
 ```kotin
 machine.processEvent(SomethingHappenedEvent)
 ```
+
+In certain scenarios (maybe like state pattern) it is fine to use events like some kind of _setState() / goToState()_
+function but in general it is wrong, as events are not commands.
