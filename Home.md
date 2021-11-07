@@ -171,8 +171,9 @@ setup block:
 ```kotlin
 createStateMachine {
     // ...
-    onTransition { sourceState, targetState, event, argument ->
+    onTransition {
         // Listen to all triggered transitions here
+        println(it.event)
     }
 }
 ```
