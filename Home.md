@@ -6,20 +6,21 @@ Building blocks (main interfaces) of the library:
 
 * `StateMachine` - is a collection of states and transitions between them, processes events when started
 * `IState` - states where state machine can go to
-* `Event` - is a base class for events or other words actions which are processed by state machine and may trigger
+* `Event` - is a base interface for events or other words actions which are processed by state machine and may trigger
   transitions
 * `Transition` - is an operation of moving from one state to another
+* `TransitionParams` - information about current transition, passed to notification functions
 
 Working with state machine consists of two major steps:
 
-* Creation and initial setup
-* Processing events, on which state machine can switch its states and notify about changes
+1. Creation with initial setup and starting 
+2. Processing events, on which state machine can switch its states and notify about changes
 
 ```kotlin
 val machine = createStateMachine {
     // Setup is made in this block ...
 }
-// After setup it is ready to process events
+// After setup and start, it is ready to process events
 machine.processEvent(GreenEvent)
 // ...
 machine.processEvent(YellowEvent)
