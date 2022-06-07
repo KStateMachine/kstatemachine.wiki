@@ -495,7 +495,7 @@ may touch application data that is not valid when export is running._
 ### PlantUML
 
 Use `exportToPlantUml()` extension function to export state machine
-to [PlantUML state diagram](https://plantuml.com/ru/state-diagram).
+to [PlantUML state diagram](https://plantuml.com/en/state-diagram).
 
 ```kotlin
 val machine = createStateMachine { /*...*/ }
