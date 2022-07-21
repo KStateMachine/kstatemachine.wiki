@@ -13,7 +13,7 @@ Building blocks (main interfaces) of the library:
 
 Working with state machine consists of two major steps:
 
-1. Creation with initial setup and starting 
+1. Creation with initial setup and starting
 2. Processing events, on which state machine can switch its states and notify about changes
 
 ```kotlin
@@ -533,17 +533,22 @@ vs
 Also sealed classes eliminate need of using `lateinit` states variables or reordering of states in state machine setup
 block to have a valid state references for transitions.
 
-_Note: library samples often use `object` states for simplicity, see [Do not](#do-not) section about this point._
+### Object states
+
+Keep in mind that states are mutated by machine instance, defining them with `object` keyword (i.e. singleton) often
+makes your states live longer than machine. It is common use case when you have multiple similar machines
+that are using same singleton states sequentially. Library detects such cases automatically by default
+(see `autoDestroyOnStatesReuse` argument of `createStateMachine` function) and cleans states allowing for future reuse.
+You can disable automatic machine destruction on state reuse, and call `StateMachine.destroy()` manually if required, 
+or just do not use `object` keyword for defining states.
+If you have your own `DefaultState` subclasses that are singletons and has data fields, use 
+`onCleanup()` callback to clean your data before state reuse.
 
 ## Do not
 
-1) Keep in mind that currently states are mutable and defining them as `object` requires usage in a single instance of
-   state machine. If you are using multiple instances of machines then separate state instances must be created for each
-   machine.
-
-2) State machine is a powerful tool to control states, so let it do its job. Do not try to rule it from outside
-   (selecting a target state) by sending different event types depending on business logic state. Let the state machine
-   to make decisions it self.
+* State machine is a powerful tool to control states, so let it do its job. Do not try to rule it from outside
+  (selecting a target state) by sending different event types depending on business logic state. Let the state machine
+  to make decisions itself.
 
 Wrong - managing target state from outside:
 
