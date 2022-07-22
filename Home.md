@@ -480,11 +480,12 @@ createStateMachine {
 }
 ```
 
-## Multithreading
+## Multithreading and concurrency
 
-State machine is designed to work in single thread. So if you need to process events from different threads you can post
-them to some thread safe queue and start single thread which will pull events from that queue in a loop and
-call `processEvent()` function.
+State machine is designed to work in single thread. Concurrent access to library classes must be controled by 
+external synchronization.
+If you need to process events from different threads you can post them to some thread safe queue and start a single 
+thread which will pull events from that queue in a loop and call `processEvent()` function.
 
 ## Export
 
