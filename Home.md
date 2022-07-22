@@ -465,7 +465,7 @@ createStateMachine {
 
 It is not allowed to call `processEvent()` while state machine is already processing event. For example from
 notification listener. By default, state machine will throw exception in this case. You can post such events to some
-queue to process them later or set custom `PendingEventHandler`:
+queue to process them later using custom `PendingEventHandler`:
 
 ```kotlin
 createStateMachine {
@@ -479,6 +479,9 @@ createStateMachine {
     }
 }
 ```
+
+_Note: `PendingEventHandler` that does nothing will not let you process pending events (they will be dropped) as it leads to undefined machine state and mixed notifications._
+
 
 ## Multithreading and concurrency
 
