@@ -368,8 +368,8 @@ this:
 
 ![Parallel states diagram](./diagrams/parallel-states.png)
 
-Set `childMode` argument of a state machine, or a state creation functions to `ChildMode.PARALLEL`. When a state with
-parallel child mode is entered, all its child states will be simultaneously entered:
+Set `childMode` argument of a state machine, or a state creation functions to `ChildMode.PARALLEL`. When a parent state
+with parallel child mode is entered or exited, all its child states will be simultaneously entered or exited:
 
 ```kotlin
 createStateMachine(childMode = ChildMode.PARALLEL) {
@@ -381,6 +381,9 @@ createStateMachine(childMode = ChildMode.PARALLEL) {
     // ..
 }
 ```
+
+There is no way to process multiple transitions for one event by using parallel states, only one transition may be
+triggered for each event.
 
 ## Typesafe transitions
 
@@ -451,8 +454,10 @@ and fill it from multiple listeners._
 
 ## Error handling
 
+### Ignored events
+
 By default, state machine simply ignores events that does not match any defined transition. You can see those events if
-logging is enabled or use custom `IgnoredEventHandler`:
+logging is enabled or use custom `IgnoredEventHandler` for example to throw error:
 
 ```kotlin
 createStateMachine {
@@ -462,6 +467,8 @@ createStateMachine {
     }
 }
 ```
+
+### Pending events
 
 It is not allowed to call `processEvent()` while state machine is already processing event. For example from
 notification listener. By default, state machine will throw exception in this case. You can post such events to some
@@ -480,14 +487,28 @@ createStateMachine {
 }
 ```
 
-_Note: `PendingEventHandler` that does nothing will not let you process pending events (they will be dropped) as it leads to undefined machine state and mixed notifications._
+_Note: `PendingEventHandler` that does nothing will not let you process pending events (they will be dropped) as it
+leads to undefined machine state and mixed notifications._
 
+### Exceptions from listeners
+
+Event though `KStateMachine` assumes that listener callbacks should not throw exceptions, it may happen in practice.
+If your app code throws exceptions in a listener callbacks library catches them, completes transition successfully and
+passes the first accured exception to `listenerExceptionHandler`. It simply rethrows exception by default, but you may
+want to mute them with custom handler for example.
+
+### Other exceptions
+
+Exceptions coming from other client code callbacks, that are considered to be no-throwing (like guard functions of
+transitions) are not caught. Machine will be automatically destroyed with `destroy()` function on such exceptions,
+as it is in unpredictable state and cannot be used anymore.
+Calling `processEvent()` on destroyed machine will throw also.
 
 ## Multithreading and concurrency
 
-State machine is designed to work in single thread. Concurrent access to library classes must be controled by 
+State machine is designed to work in single thread. Concurrent access to library classes must be controled by
 external synchronization.
-If you need to process events from different threads you can post them to some thread safe queue and start a single 
+If you need to process events from different threads you can post them to some thread safe queue and start a single
 thread which will pull events from that queue in a loop and call `processEvent()` function.
 
 ## Export
@@ -543,9 +564,9 @@ Keep in mind that states are mutated by machine instance, defining them with `ob
 makes your states live longer than machine. It is common use case when you have multiple similar machines
 that are using same singleton states sequentially. Library detects such cases automatically by default
 (see `autoDestroyOnStatesReuse` argument of `createStateMachine` function) and cleans states allowing for future reuse.
-You can disable automatic machine destruction on state reuse, and call `StateMachine.destroy()` manually if required, 
+You can disable automatic machine destruction on state reuse, and call `StateMachine.destroy()` manually if required,
 or just do not use `object` keyword for defining states.
-If you have your own `DefaultState` subclasses that are singletons and has data fields, use 
+If you have your own `DefaultState` subclasses that are singletons and has data fields, use
 `onCleanup()` callback to clean your data before state reuse.
 
 ## Do not
