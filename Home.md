@@ -470,20 +470,22 @@ createStateMachine {
 
 ### Pending events
 
-It is not allowed to call `processEvent()` while state machine is already processing event. For example from
-notification listener. By default, state machine will throw exception in this case. You can post such events to some
-queue to process them later using custom `PendingEventHandler`:
+Pending events are such events that are posted for processing while another event is already processing, for example
+from listeners callbacks.
+
+Default `PendingEventHandler` that is created with `queuePendingEventHandler()` stores such events in queue and machine
+processes them all after a current one. This allows to call `processEvent()` from listeners callbacks.
+
+If you are using another `PendingEventHandler` implementation, like logging or throwing one created by
+`throwingPendingEventHandler()` function, then behaviour of calling `processEvent()` while state machine is already
+processing event will depend on `PendingEventHandler` implementation. Pending event may be simply dropped or exception
+thrown. Alternatively with custom `PendingEventHandler` you can post such events to some queue to process them later
+passing to `processEvent()`. Using of throwing `PendingEventHandler` sample:
 
 ```kotlin
 createStateMachine {
     // ...
-    pendingEventHandler = StateMachine.PendingEventHandler { pendingEvent, _ ->
-        error(
-            "$this can not process pending $pendingEvent " +
-                    "as event processing is already running. " +
-                    "Do not call processEvent() from notification listeners."
-        )
-    }
+    pendingEventHandler = throwingPendingEventHandler()
 }
 ```
 
